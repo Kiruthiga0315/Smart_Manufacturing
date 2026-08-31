@@ -1,0 +1,30 @@
+# Modbus Holding Register Configuration
+# ──────────────────────────────────────
+# Each register maps a Modbus address to a human-readable tag name,
+# data type for decoding, and engineering unit.
+# These must match the registers exposed by the Modbus slave (or simulator).
+
+registers:
+  - address: 0
+    tag_id: "motor_current"
+    data_type: "int16"
+    unit: "A"
+    description: "Main drive motor current"
+
+  - address: 1
+    tag_id: "conveyor_speed"
+    data_type: "int16"
+    unit: "m/min"
+    description: "Conveyor belt speed"
+
+  - address: 10
+    tag_id: "production_count"
+    data_type: "int32"
+    unit: "parts"
+    description: "Total production count (2 registers)"
+
+  - address: 20
+    tag_id: "coolant_temperature"
+    data_type: "float32"
+    unit: "°C"
+    description: "Coolant fluid temperature (2 registers, IEEE 754)"

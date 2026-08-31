@@ -1,0 +1,73 @@
+# ============================================================================
+# OEE Definition Configuration
+# ============================================================================
+#
+# This file controls how OEE (Overall Equipment Effectiveness) is calculated.
+# Manufacturers sometimes define OEE slightly differently — this config lets
+# each client customise the formula without changing code.
+#
+# STRUCTURE
+# ---------
+# defaults:    Applied to all machines unless overridden.
+# overrides:   Per-machine overrides keyed by machine_id.
+#
+# PLANNED DOWNTIME EXCLUSIONS
+# ----------------------------
+# "planned_downtime_exclusions" lists categories of time to subtract from the
+# total shift duration to arrive at "Planned Production Time."
+#
+# Supported values:
+#   - scheduled_maintenance  : planned PM windows
+#   - scheduled_breaks       : operator breaks, lunch, shift handover
+#   - changeover             : product changeover / setup time
+#
+# If your plant counts breaks as productive time (common in continuous-process
+# plants), remove "scheduled_breaks" from the list.
+#
+# IDEAL CYCLE TIME
+# -----------------
+# ideal_cycle_time_source:
+#   - "product"  → use products.target_cycle_time_seconds from the DB
+#   - "config"   → use ideal_cycle_time_seconds below (per-machine override)
+#
+# TAG MAPPINGS
+# -------------
+# Map semantic OEE signals to the actual tag_id values in raw_readings.
+#   total_count   : tag that increments with every part produced
+#   good_count    : tag that increments with every good part
+#   machine_state : tag whose value indicates run/stop/idle state
+#                   Expected values: "running" / "stopped" / "idle"
+#
+# PERFORMANCE FORMULA
+# --------------------
+# "standard" (default):
+#     Performance = (ideal_cycle_time × total_count) / run_time
+#
+# ============================================================================
+
+defaults:
+  planned_downtime_exclusions:
+    - scheduled_maintenance
+    - scheduled_breaks
+
+  ideal_cycle_time_source: product    # "product" or "config"
+  ideal_cycle_time_seconds: null      # only used when source == "config"
+
+  tag_mappings:
+    total_count: "total_count"
+    good_count: "good_count"
+    machine_state: "machine_state"
+
+  performance_formula: standard
+
+# Per-machine overrides — uncomment and adapt as needed:
+overrides: {}
+  # cnc-machine-01:
+  #   ideal_cycle_time_seconds: 30
+  #   ideal_cycle_time_source: config
+  #   planned_downtime_exclusions:
+  #     - scheduled_maintenance
+  #   tag_mappings:
+  #     total_count: "part_counter"
+  #     good_count: "good_parts"
+  #     machine_state: "spindle_state"

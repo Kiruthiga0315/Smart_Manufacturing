@@ -1,0 +1,24 @@
+# ============================================================================
+# Energy Analytics Tag Configuration
+# ============================================================================
+#
+# Maps semantic energy signals to actual tag_id values in raw_readings.
+# Adjust if your plant uses different tag naming conventions.
+
+defaults:
+  tag_mappings:
+    energy_consumption: "energy_consumption"   # kWh reading
+    output_count: "output_count"               # parts produced counter
+
+  # Waste detection parameters
+  waste_detection:
+    lookback_days: 30            # how far back to look for trend
+    window_days: 7               # rolling window size for energy-per-unit
+    slope_threshold: 0.05        # minimum slope to flag as "increasing"
+    min_windows: 3               # minimum number of windows needed for trend
+
+overrides: {}
+  # cnc-machine-01:
+  #   tag_mappings:
+  #     energy_consumption: "spindle_power_kwh"
+  #     output_count: "part_counter"

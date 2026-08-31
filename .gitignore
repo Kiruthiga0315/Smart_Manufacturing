@@ -45,3 +45,10 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+
+# Logs & Scratch files
+*.log
+*.patch
+*.orig
+*test_results.txt
+

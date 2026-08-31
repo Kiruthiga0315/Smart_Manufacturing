@@ -1,9 +1,51 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "analytics"
 version = "0.1.0"
-description = "OEE engine, quality prediction ML, anomaly detection, bottleneck detection"
+description = "OEE engine, quality prediction ML, anomaly detection, bottleneck detection, energy analytics"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "psycopg[binary]>=3.1.0",
+    "sqlalchemy>=2.0.0",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "scikit-learn>=1.4.0",
+    "lightgbm>=4.0.0",
+    "shap>=0.45.0",
+    "numpy>=1.26.0",
+    "pandas>=2.1.0",
+    "pyyaml>=6.0",
+    "structlog>=24.1.0",
+    "python-dotenv>=1.0.0",
+]
 
-[tool.uv]
-dev-dependencies = ["pytest", "ruff", "mypy"]
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.4.0",
+    "mypy>=1.8.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["analytics"]
+
+[tool.hatch.build.targets.wheel.sources]
+"" = "."
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

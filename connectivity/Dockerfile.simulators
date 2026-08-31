@@ -1,0 +1,16 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install uv for fast dependency resolution
+RUN pip install --no-cache-dir uv
+
+# Copy only what the simulators need
+COPY pyproject.toml .
+COPY simulators/ simulators/
+
+# Install runtime dependencies (asyncua and pymodbus)
+RUN uv pip install --system asyncua "pymodbus==3.6.9"
+
+# Default command can be overridden per service in docker-compose
+CMD ["python", "-m", "simulators.opcua_sim_server"]

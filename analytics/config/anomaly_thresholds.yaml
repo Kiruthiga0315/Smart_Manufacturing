@@ -1,0 +1,37 @@
+# ============================================================================
+# Anomaly Detection Thresholds — Per-Machine Configuration
+# ============================================================================
+#
+# Controls Isolation Forest parameters and detection thresholds.
+#
+# THRESHOLD TUNING
+# -----------------
+# The anomaly score from Isolation Forest ranges roughly from -1 (most anomalous)
+# to +1 (most normal).  A reading is flagged as anomalous when its score is
+# BELOW the configured score_threshold.
+#
+# Tighter thresholds (closer to 0) produce more alerts; looser thresholds
+# (closer to -1) produce fewer.  Tune per machine type based on how much
+# natural variation is acceptable.
+#
+# CONTAMINATION
+# --------------
+# Fraction of the training data assumed to be anomalous.  Set lower for
+# cleaner training windows; higher if historical data may contain some
+# anomalies.
+
+defaults:
+  contamination: 0.01
+  score_threshold: -0.1
+  training_window_days: 7
+  n_estimators: 100
+  random_state: 42
+
+# Per-machine overrides
+overrides: {}
+  # cnc-machine-01:
+  #   score_threshold: -0.05      # CNC machines have tighter tolerances
+  #   contamination: 0.005
+  # conveyor-line-01:
+  #   score_threshold: -0.15      # Conveyors have more natural variation
+  #   training_window_days: 14

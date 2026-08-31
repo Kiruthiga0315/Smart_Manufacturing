@@ -3,7 +3,14 @@ name = "api"
 version = "0.1.0"
 description = "FastAPI service exposing computed metrics and ML predictions"
 requires-python = ">=3.11"
-dependencies = ["fastapi", "uvicorn"]
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "analytics"
+]
+
+[tool.uv.sources]
+analytics = { path = "../analytics", editable = true }
 
 [tool.uv]
-dev-dependencies = ["pytest", "ruff", "mypy"]
+dev-dependencies = ["pytest", "ruff", "mypy", "httpx"]

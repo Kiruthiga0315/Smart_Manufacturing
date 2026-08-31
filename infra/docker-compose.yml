@@ -22,18 +22,15 @@ services:
     ports:
       - "1883:1883"
       - "9001:9001" # WebSockets
-    # Note: In a real environment, provide a mosquitto.conf and password file.
-    # For local dev, we run with default config (allow_anonymous true might be needed in custom conf).
-    command: mosquitto -c /mosquitto-no-auth.conf
+    # Quick unauthenticated conf for local dev
+    entrypoint: >
+      sh -c 'echo "listener 1883 0.0.0.0" > /mosquitto-no-auth.conf && echo "allow_anonymous true" >> /mosquitto-no-auth.conf && exec mosquitto -c /mosquitto-no-auth.conf'
     volumes:
       - mosquitto-data:/mosquitto/data
       - mosquitto-log:/mosquitto/log
-    # Quick unauthenticated conf for local dev
-    entrypoint: >
-      sh -c 'echo "listener 1883 0.0.0.0\nallow_anonymous true" > /mosquitto-no-auth.conf && exec mosquitto -c /mosquitto-no-auth.conf'
     restart: unless-stopped
 
-  # Redis Cache
+  # Redis Cache & Message Bus
   redis:
     image: redis:7-alpine
     container_name: smi-redis
@@ -41,6 +38,30 @@ services:
       - "6379:6379"
     volumes:
       - redis-data:/data
+    restart: unless-stopped
+
+  # ─── Protocol Simulators (local dev only) ────────────────────────────
+
+  # OPC UA Simulator Server
+  opcua-simulator:
+    build:
+      context: ../connectivity
+      dockerfile: Dockerfile.simulators
+    container_name: smi-opcua-simulator
+    command: ["python", "-m", "simulators.opcua_sim_server"]
+    ports:
+      - "4840:4840"
+    restart: unless-stopped
+
+  # Modbus TCP Simulator Slave
+  modbus-simulator:
+    build:
+      context: ../connectivity
+      dockerfile: Dockerfile.simulators
+    container_name: smi-modbus-simulator
+    command: ["python", "-m", "simulators.modbus_sim_slave"]
+    ports:
+      - "5020:5020"
     restart: unless-stopped
 
 volumes:

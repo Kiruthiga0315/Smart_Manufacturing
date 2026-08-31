@@ -1,0 +1,27 @@
+# OPC UA Tag Subscription Configuration
+# ──────────────────────────────────────
+# Each tag maps an OPC UA Node ID to a human-readable tag name and unit.
+# These must match the nodes exposed by the OPC UA server (or simulator).
+
+poll_interval_ms: 1000  # Subscription publishing interval in milliseconds
+
+tags:
+  - node_id: "ns=2;i=1001"
+    tag_id: "spindle_temperature"
+    unit: "°C"
+    description: "CNC spindle bearing temperature"
+
+  - node_id: "ns=2;i=1002"
+    tag_id: "hydraulic_pressure"
+    unit: "bar"
+    description: "Hydraulic system pressure"
+
+  - node_id: "ns=2;i=1003"
+    tag_id: "spindle_rpm"
+    unit: "rpm"
+    description: "Spindle rotational speed"
+
+  - node_id: "ns=2;i=1004"
+    tag_id: "vibration_level"
+    unit: "mm/s"
+    description: "Machine vibration amplitude"
