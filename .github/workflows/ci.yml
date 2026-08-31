@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [connectivity, historian, analytics, api]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install uv
+      run: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+    - name: Install dependencies
+      working-directory: ./${{ matrix.service }}
+      run: |
+        # If pyproject.toml exists, sync dependencies
+        if [ -f "pyproject.toml" ]; then
+          uv venv
+          source .venv/bin/activate
+          uv pip install -e .[dev]
+        else
+          echo "No pyproject.toml found in ${{ matrix.service }}. Skipping install."
+        fi
+
+    - name: Lint with Ruff
+      working-directory: ./${{ matrix.service }}
+      run: |
+        if [ -f "pyproject.toml" ]; then
+          source .venv/bin/activate
+          uv run ruff check .
+        fi
+
+    - name: Type check with mypy
+      working-directory: ./${{ matrix.service }}
+      run: |
+        if [ -f "pyproject.toml" ]; then
+          source .venv/bin/activate
+          uv run mypy .
+        fi
+
+    - name: Test with pytest
+      working-directory: ./${{ matrix.service }}
+      run: |
+        if [ -f "pyproject.toml" ]; then
+          source .venv/bin/activate
+          uv run pytest
+        fi

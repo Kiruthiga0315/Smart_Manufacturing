@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  # TimescaleDB (PostgreSQL for relational + time-series)
+  timescaledb:
+    image: timescale/timescaledb:latest-pg15
+    container_name: smi-timescaledb
+    environment:
+      POSTGRES_DB: smi_db
+      POSTGRES_USER: smi_user
+      POSTGRES_PASSWORD: smi_password_placeholder
+    ports:
+      - "5432:5432"
+    volumes:
+      - timescaledb-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  # MQTT Broker
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: smi-mosquitto
+    ports:
+      - "1883:1883"
+      - "9001:9001" # WebSockets
+    # Note: In a real environment, provide a mosquitto.conf and password file.
+    # For local dev, we run with default config (allow_anonymous true might be needed in custom conf).
+    command: mosquitto -c /mosquitto-no-auth.conf
+    volumes:
+      - mosquitto-data:/mosquitto/data
+      - mosquitto-log:/mosquitto/log
+    # Quick unauthenticated conf for local dev
+    entrypoint: >
+      sh -c 'echo "listener 1883 0.0.0.0\nallow_anonymous true" > /mosquitto-no-auth.conf && exec mosquitto -c /mosquitto-no-auth.conf'
+    restart: unless-stopped
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: smi-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+volumes:
+  timescaledb-data:
+  mosquitto-data:
+  mosquitto-log:
+  redis-data:

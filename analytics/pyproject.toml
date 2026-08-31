@@ -1,0 +1,9 @@
+[project]
+name = "analytics"
+version = "0.1.0"
+description = "OEE engine, quality prediction ML, anomaly detection, bottleneck detection"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+dev-dependencies = ["pytest", "ruff", "mypy"]

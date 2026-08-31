@@ -1,0 +1,9 @@
+[project]
+name = "api"
+version = "0.1.0"
+description = "FastAPI service exposing computed metrics and ML predictions"
+requires-python = ">=3.11"
+dependencies = ["fastapi", "uvicorn"]
+
+[tool.uv]
+dev-dependencies = ["pytest", "ruff", "mypy"]

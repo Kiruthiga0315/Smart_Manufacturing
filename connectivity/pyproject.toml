@@ -1,0 +1,9 @@
+[project]
+name = "connectivity"
+version = "0.1.0"
+description = "OPC UA / Modbus / MQTT ingestion services"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+dev-dependencies = ["pytest", "ruff", "mypy"]
